@@ -9,6 +9,7 @@ the corrected text as a gold label. Everything stays local.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import threading
 import time
@@ -54,9 +55,8 @@ class TrainingCapture:
         self.corrections_path.touch(exist_ok=True)
 
     # ------------------------------------------------------------------ audio
-    def _write_audio(self, audio: np.ndarray) -> str:
+    def _write_audio(self, audio: np.ndarray, capture_id: str) -> str:
         """Write mono float32 audio as 16-bit PCM WAV; return the relative path."""
-        capture_id = uuid.uuid4().hex
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         rel_dir = Path("audio") / day
         abs_dir = self.root / rel_dir
@@ -131,32 +131,42 @@ class TrainingCapture:
         stream_text: Optional[str],
         target_app: str,
         outcome: str,
+        capture_id: Optional[str] = None,
     ) -> None:
-        """Persist one accepted dictation. Never raises; logs a warning on failure."""
+        """Save one dictation. Queued captures propagate errors for retry."""
         if not self.enabled or self.root is None:
             return
         try:
-            duration_s = len(raw_audio) / self.sample_rate
-            rel_path = self._write_audio(np.asarray(raw_audio, dtype=np.float32))
-            entry = {
-                "capture_id": Path(rel_path).stem,
-                "created_at": _utc_iso(),
-                "history_id": history_id,
-                "file": rel_path,
-                "duration_s": duration_s,
-                "sample_rate": self.sample_rate,
-                "audio_device": audio_device,
-                "raw_rms": float(raw_rms),
-                "provider": provider,
-                "transcript": transcript,
-                "output_text": output_text,
-                "stream_text": stream_text,
-                "target_app": target_app,
-                "outcome": outcome,
-            }
-            self._append_capture(entry)
-            self._prune()
+            # The desktop and mobile importer share the index and its retention budget.
+            with (self.root / ".writer.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                if capture_id:
+                    with self.captures_path.open() as index:
+                        if any(json.loads(line).get("capture_id") == capture_id for line in index if line.strip()):
+                            return
+                duration_s = len(raw_audio) / self.sample_rate
+                rel_path = self._write_audio(np.asarray(raw_audio, dtype=np.float32), capture_id or uuid.uuid4().hex)
+                entry = {
+                    "capture_id": Path(rel_path).stem,
+                    "created_at": _utc_iso(),
+                    "history_id": history_id,
+                    "file": rel_path,
+                    "duration_s": duration_s,
+                    "sample_rate": self.sample_rate,
+                    "audio_device": audio_device,
+                    "raw_rms": float(raw_rms),
+                    "provider": provider,
+                    "transcript": transcript,
+                    "output_text": output_text,
+                    "stream_text": stream_text,
+                    "target_app": target_app,
+                    "outcome": outcome,
+                }
+                self._append_capture(entry)
+                self._prune()
         except Exception as exc:  # never break the paste path
+            if capture_id:
+                raise
             print(f"[TrainingCapture] Could not save capture: {exc}")
 
     # ------------------------------------------------------------- corrections

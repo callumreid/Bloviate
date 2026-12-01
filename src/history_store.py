@@ -101,9 +101,17 @@ class HistoryStore:
         target_window: str = "",
         output_action: str = "",
         created_at: Optional[str] = None,
+        capture_key: Optional[str] = None,
     ) -> int:
         timestamp = created_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self._connect() as conn:
+            if capture_key:
+                # Reserve the source ID and write the transcript in one transaction.
+                conn.execute("BEGIN IMMEDIATE")
+                key = "capture:" + capture_key
+                previous = conn.execute("SELECT value FROM metadata WHERE key = ?", (key,)).fetchone()
+                if previous:
+                    return int(previous[0])
             cursor = conn.execute(
                 """
                 INSERT INTO transcripts (
@@ -128,7 +136,10 @@ class HistoryStore:
                     output_action,
                 ),
             )
-            return int(cursor.lastrowid)
+            record_id = int(cursor.lastrowid)
+            if capture_key:
+                conn.execute("INSERT INTO metadata(key, value) VALUES (?, ?)", (key, str(record_id)))
+            return record_id
 
     def recent(self, *, limit: int = 100, query: str = "") -> list[TranscriptRecord]:
         limit = max(1, min(int(limit), 1000))

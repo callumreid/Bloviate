@@ -174,6 +174,20 @@ launch Chrome
 start Calendar
 ```
 
+## iPhone Action Button notes
+
+**Bloviate Note** starts recording when you hold the iPhone Action Button. Tap Stop when you finish. The shortcut saves the audio in **iCloud Drive → Shortcuts → Bloviate Inbox** and confirms that it is queued. The Mac processes it when signed in, awake, and synced. You can record away from the Mac.
+
+Phone notes use the Mac's configured final-pass transcription providers, personal dictionary, and Obsidian cleanup settings. Each transcript becomes a timestamped bullet under **Notes & Thoughts** in the Pacific daily note for the recording date. History, statistics, achievements, and training capture follow your Bloviate settings. The importer removes the queued audio after delivery and retries temporary failures. Recordings with no detectable speech stay in the inbox’s **Needs attention** folder.
+
+From a source checkout on the Mac, run the installer with Bloviate's Python environment:
+
+```sh
+venv/bin/python mobile/install.py --vault "$HOME/personal/Bronniopollis"
+```
+
+Add the shortcut when Shortcuts opens. With iCloud sync enabled for Shortcuts, choose **Settings → Action Button → Shortcut → Bloviate Note** on the iPhone. The Mac importer runs at login and checks the inbox every 30 seconds. Its error log is in `~/Library/Application Support/Bloviate/mobile/worker.log`. The vault must use the Bronniopollis daily-note layout and contain `daily note template.md`.
+
 ## Local History
 
 Transcript history is enabled by default and stored locally at:

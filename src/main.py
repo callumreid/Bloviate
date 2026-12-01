@@ -27,47 +27,6 @@ from typing import Optional
 import yaml
 
 
-def _load_dotenv(path: Optional[Path] = None):
-    """Load KEY=VALUE pairs from a .env file into os.environ."""
-    if path is not None:
-        candidate_paths = [path]
-    else:
-        candidate_paths = []
-        override = os.getenv("BLOVIATE_ENV_FILE")
-        if override:
-            candidate_paths.append(Path(override).expanduser())
-        candidate_paths.append(default_user_config_path().parent / ".env")
-        candidate_paths.append(project_root() / ".env")
-        for legacy_dir in (
-            Path.home() / "personal" / "bloviate",
-            Path.home() / "dev" / "bloviate",
-            Path.home() / "src" / "bloviate",
-            Path.home() / "Projects" / "bloviate",
-        ):
-            candidate_paths.append(legacy_dir / ".env")
-
-    seen_paths = set()
-    for candidate in candidate_paths:
-        try:
-            candidate = candidate.expanduser().resolve()
-        except Exception:
-            candidate = candidate.expanduser()
-        if candidate in seen_paths:
-            continue
-        seen_paths.add(candidate)
-        if not candidate.is_file():
-            continue
-        with open(candidate, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, _, value = line.partition("=")
-                key = key.strip()
-                value = value.strip().strip("'\"")
-                if key and key not in os.environ:
-                    os.environ[key] = value
-
 from command_vocabulary import (
     DESKTOP_PREFIX_SUFFIXES,
     WINDOW_COMMAND_ALIASES,
@@ -77,6 +36,7 @@ from command_vocabulary import (
 from app_paths import (
     config_path as default_user_config_path,
     describe_paths,
+    load_dotenv,
     models_dir as default_models_dir,
     project_root,
     read_resource_text,
@@ -3791,7 +3751,7 @@ def main():
     _reexec_python_internal_invocation()
     _repair_launcher_python_executable()
     _rotate_launcher_log()
-    _load_dotenv()
+    load_dotenv()
     parser = argparse.ArgumentParser(description="Bloviate - Voice dictation with fingerprinting")
     parser.add_argument(
         '--enroll',

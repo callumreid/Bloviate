@@ -38,7 +38,7 @@ except Exception:
 class Transcriber:
     """Handles speech-to-text transcription."""
 
-    def __init__(self, config: dict):
+    def __init__(self, config: dict, *, prerecorded_only: bool = False):
         self.config = config
         self.secret_store = SecretStore()
         self.verbose_logs = bool(config.get("app", {}).get("verbose_logs", False))
@@ -82,7 +82,7 @@ class Transcriber:
         self._mlx_probe_done = False
 
         # Keyboard controller for auto-paste
-        self.keyboard = Controller()
+        self.keyboard = None if prerecorded_only else Controller()
         self.last_auto_paste_success = None
         self.last_auto_paste_error = ""
         self._paste_helper_permission_requested = False
@@ -109,7 +109,10 @@ class Transcriber:
         self.model = None
         self._whisper_load_thread = None
         preload_fallback = bool(self.transcription_config.get("preload_whisper_fallback", False))
-        if self.provider == "deepgram":
+        if prerecorded_only:
+            if self.provider != "whisper":
+                self.model_name = self.transcription_config.get("whisper_fallback_model", self.model_name)
+        elif self.provider == "deepgram":
             self.model_name = config['transcription'].get('whisper_fallback_model', 'base.en')
             if preload_fallback:
                 self._whisper_load_thread = threading.Thread(
