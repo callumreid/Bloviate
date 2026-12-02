@@ -25,14 +25,14 @@ MAX_SECONDS = 600
 MODEL = "bloviate"
 MODEL_CATALOG = {
     "object": "list",
-    "data": [{"id": MODEL, "object": "model", "created": 0, "owned_by": MODEL}],
+    "data": [{"id": MODEL, "object": "model", "created": 0, "owned_by": "custom"}],
     "providers": [{"id": "custom", "name": "Bloviate", "models": [{
         "id": MODEL, "name": "Bloviate", "description": "Mac dictation settings",
         "available": True,
     }]}],
     "capabilities": dict.fromkeys(
-        ("llm", "text_process", "text_suggest", "pairing", "key_rotation",
-         "preview", "preview_opus", "chat"), False,
+        ("llm", "text_process", "text_suggest", "text_summarize", "formatting",
+         "pairing", "key_rotation", "preview", "preview_opus", "chat", "vocabulary_judge"), False,
     ),
 }
 
@@ -112,9 +112,9 @@ class DictationHandler(BaseHTTPRequestHandler):
         pass
 
     def reply(self, status, payload):
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        body = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -131,7 +131,8 @@ class DictationHandler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         if self.path == "/health":
-            self.reply(200, {"status": "ok", "completed_dictations": self.server.completed_dictations})
+            self.reply(200, {"status": "ok", "version": "dev", "image_ref": "bloviate",
+                             "completed_dictations": self.server.completed_dictations})
         elif self.path == "/v1/models":
             self.reply(200, MODEL_CATALOG)
         else:

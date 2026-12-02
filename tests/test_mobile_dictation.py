@@ -38,7 +38,12 @@ class MobileDictationTests(unittest.TestCase):
                 conn.request(method, route, headers=headers or {}, body=body)
                 reply = conn.getresponse()
                 self.assertEqual(reply.getheader("Cache-Control"), "no-store")
-                return reply.status, json.loads(reply.read())
+                self.assertEqual(reply.getheader("Content-Type"), "application/json")
+                response_body = reply.read()
+                if route == "/health" and reply.status == 200:
+                    self.assertTrue(response_body.startswith(b'{"status":"ok"'))
+                    self.assertTrue(response_body.endswith(b'\n'))
+                return reply.status, json.loads(response_body)
             finally:
                 conn.close()
 
@@ -58,10 +63,13 @@ class MobileDictationTests(unittest.TestCase):
 
     def test_discovery_and_malformed_upload(self):
         fields = {"Tailscale-User-Login": self.login}
-        self.assertEqual(self.request("GET", "/health", headers=fields), (200, {"status": "ok", "completed_dictations": 0}))
+        self.assertEqual(self.request("GET", "/health", headers=fields), (200, {
+            "status": "ok", "version": "dev", "image_ref": "bloviate", "completed_dictations": 0,
+        }))
         status, models = self.request("GET", "/v1/models", headers=fields)
         self.assertEqual(status, 200)
         self.assertEqual(models["data"][0]["id"], "bloviate")
+        self.assertEqual(models["data"][0]["owned_by"], models["providers"][0]["id"])
         self.assertTrue(models["providers"][0]["models"][0]["available"])
         self.assertFalse(any(models["capabilities"].values()))
         with mock.patch.object(api, "dictate") as transcribe:
