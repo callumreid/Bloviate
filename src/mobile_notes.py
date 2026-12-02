@@ -30,6 +30,10 @@ class NoSpeechError(ValueError):
     """The recording decoded but did not contain detectable speech."""
 
 
+class RecordingTooLong(ValueError):
+    """The decoded recording exceeds the requested duration limit."""
+
+
 _UNCHECKED = object()
 
 
@@ -119,17 +123,26 @@ def append_with_lease(vault, receipt):
         daily_note(vault, json.loads(receipt.read_bytes()))
 
 
-def decode(path, rate):
+def decode(path, rate, *, max_seconds=None):
     import numpy as np
     with tempfile.TemporaryDirectory() as work:
         wav = Path(work) / "capture.wav"
-        subprocess.run(["/usr/bin/afconvert", "-f", "WAVE", "-d", f"LEI16@{rate}",
-                        "-c", "1", path, wav], check=True, capture_output=True)
+        if max_seconds is not None and path.suffix == ".webm":
+            # Core Audio doesn't read WebM. Restrict FFmpeg to this local
+            # container and decode one extra second to detect overlong clips.
+            command = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+                       "-f", "matroska", "-i", path, "-map", "0:a:0", "-t", str(max_seconds + 1),
+                       "-ac", "1", "-ar", str(rate), "-c:a", "pcm_s16le", wav]
+        else:
+            command = ["/usr/bin/afconvert", "-f", "WAVE", "-d", f"LEI16@{rate}", "-c", "1", path, wav]
+        subprocess.run(command, check=True, capture_output=True, timeout=60 if max_seconds is not None else None)
         with wave.open(str(wav)) as stream:
+            if max_seconds is not None and stream.getnframes() > rate * max_seconds:
+                raise RecordingTooLong("recording exceeds the duration limit")
             return np.frombuffer(stream.readframes(stream.getnframes()), dtype="<i2").astype(np.float32) / 32768
 
 
-def transcribe(audio, config):
+def transcribe(audio, config, *, target_app="Obsidian"):
     from noise_suppressor import NoiseSuppressor
     from post_processor import PostProcessor
     from transcriber import Transcriber
@@ -147,7 +160,7 @@ def transcribe(audio, config):
         engine.shutdown()
     if not text or not text.strip():
         raise RuntimeError("no transcription provider returned text")
-    result = PostProcessor(config).process(text, target_app="Obsidian")
+    result = PostProcessor(config).process(text, target_app=target_app)
     return dict(text=result.text, original_text=text, post_processing_mode=result.mode, provider=provider)
 
 

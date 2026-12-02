@@ -188,6 +188,21 @@ venv/bin/python mobile/install.py --vault "$HOME/personal/Bronniopollis"
 
 Add the shortcut when Shortcuts opens. With iCloud sync enabled for Shortcuts, choose **Settings → Action Button → Shortcut → Bloviate Note** on the iPhone. The Mac importer runs at login and checks the inbox every 30 seconds. Its error log is in `~/Library/Application Support/Bloviate/mobile/worker.log`. The vault must use the Bronniopollis daily-note layout and contain `daily note template.md`.
 
+## Dictate into iPhone text fields
+
+Use [Diction's free iOS keyboard](https://apps.apple.com/us/app/diction-speech-to-text/id6759807364) in **Self-Hosted** mode. It sends a recording to Bloviate on your Mac when you finish speaking and inserts the returned text at the cursor. The Action Button's **Bloviate Note** shortcut still saves to Obsidian.
+
+1. Connect the Mac and iPhone to Tailscale using the same user identity. On the Mac, run `venv/bin/python mobile/install_keyboard.py` from a Bloviate checkout with its Python dependencies installed. The installer prints a private HTTPS URL. It installs a login agent that uses this Mac's Bloviate settings, provider order, and dictionaries. To use a separate configuration, pass `--bloviate-home "/path/to/directory"` containing a `config.yaml`.
+2. Open Diction on the phone. Choose **Self-Hosted → Enter Manually**, paste the printed base URL in **Gateway URL**, and leave **API Key** empty. The private proxy authenticates the Tailscale user. Leave optional Diction Cloud writing tools off to use only Bloviate's processing.
+3. In **Settings → General → Keyboard → Keyboards → Add New Keyboard**, add **Diction**. Tap its entry and enable **Allow Full Access** so it can reach the server. Grant Diction microphone access during setup.
+4. Open an unsent draft in Messages or Signal, or tap a Google search field. Hold the globe, select **Diction**, then use its mic to dictate. Stop to insert the result. iOS uses its own keyboard in secure and phone-pad fields, and individual apps can disable third-party keyboards.
+
+The Mac has to be awake and signed in for Bloviate to answer. If Diction uses its on-device fallback while the server is unreachable, that transcript comes from the phone. In Self-Hosted settings, check the connection and select **Bloviate** if a model picker appears. Keyboard requests do not create Obsidian notes, Bloviate history entries, or training recordings. The Mac's configured speech and cleanup providers still govern where processing happens.
+
+To confirm a phone dictation reached Bloviate, open the private URL with `/health` appended and compare `completed_dictations` before and after speaking. This count resets when the receiver restarts and contains no speech or text.
+
+The receiver accepts a multipart `file` at `/v1/audio/transcriptions` and exposes `/health` and `/v1/models` for setup. It binds to loopback port 8765. Tailscale Serve publishes it on tailnet HTTPS port 8443. To uninstall, unload `com.bloviate.iphone-keyboard` with `launchctl bootout gui/$(id -u)/com.bloviate.iphone-keyboard`, remove its plist from `~/Library/LaunchAgents/`, and turn off its route with `tailscale serve --https=8443 off`.
+
 ## Local History
 
 Transcript history is enabled by default and stored locally at:
