@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 320 88" width="1280" height="352" shape-rendering="crispEdges">
+  <title>Bloviate</title>
+  <desc>A pixel art cow wears headphones and whispers into a studio microphone under the stars.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#12152f"/>
+      <stop offset=".72" stop-color="#34306a"/>
+      <stop offset="1" stop-color="#a26591"/>
+    </linearGradient>
+    <path id="star" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/>
+    <path id="grass" d="M0 0h1v1h2v-2h1v2h1v1H1V1H0z"/>
+    <path id="flower" d="M1 0h2v1h1v2H3v1H1V3H0V1h1z"/>
+    <!-- Hand-lettered on a 7 x 9 grid. -->
+    <g id="type" fill-rule="evenodd" transform="scale(3)">
+      <path d="M0 0h6v1h1v3H6v1h1v3H6v1H0z M2 2v2h3V2z M2 5v2h3V5z"/>
+      <path d="M8 0h2v7h4v2H8z"/>
+      <path d="M16 0h5v1h1v7h-1v1h-5V8h-1V1h1z M17 2v5h3V2z"/>
+      <path d="M23 0h2v5h1v2h1V5h1V0h2v6h-1v2h-1v1h-3V8h-1V6h-1z"/>
+      <path d="M31 0h6v2h-2v5h2v2h-6V7h2V2h-2z"/>
+      <path d="M40 0h3v1h1v1h1v7h-2V6h-3v3h-2V2h1V1h1z M40 2v2h3V2z"/>
+      <path d="M46 0h8v2h-3v7h-2V2h-3z"/>
+      <path d="M55 0h7v2h-5v2h4v1h-4v2h5v2h-7z"/>
+    </g>
+    <path id="pulse" d="M0 -1v2m4 -3v4m4 -7v10m4 -8v6m4 -4v2m4 -3v4m4 -6v8m4 -11v14m4 -10v6m4 -5v4m4 -3v2m4 -4v6m4 -5v4m4 -3v2"/>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .beat { animation: talk 1.4s steps(4) infinite }
+      .echo { animation-delay: -.6s }
+      .eyes { animation: blink 6s step-end infinite }
+      @keyframes talk { 0%, 46%, 100% {transform:scaleY(1)} 21%, 65% {transform:scaleY(.45)} 78% {transform:scaleY(.8)} }
+      @keyframes blink { 0%, 72%, 100% {transform:scaleY(1)} 70% {transform:scaleY(.18)} }
+    }
+  </style>
+  <rect width="320" height="88" fill="url(#sky)"/>
+  <g fill="#ffdf99">
+    <use xlink:href="#star" x="12" y="13"/><use xlink:href="#star" x="66" y="7"/>
+    <use xlink:href="#star" x="172" y="12"/><use xlink:href="#star" x="207" y="32"/>
+    <use xlink:href="#star" x="306" y="8"/><use xlink:href="#star" x="312" y="51"/>
+    <path d="M225 6h5v2h-3v2h-2v6h2v2h3v1h5v-1h2v2h-2v2h-3v1h-7v-1h-3v-2h-2v-3h-1v-6h2V8h4z"/>
+  </g>
+  <path fill="#aaa3ef" d="M4 41h1v1H4zM30 6h1v1h-1zM44 16h2v1h-2zM80 15h1v1h-1zM113 8h2v2h-2zM147 16h1v1h-1zM153 5h1v1h-1zM198 7h1v1h-1zM213 19h1v1h-1zM243 8h1v1h-1zM310 33h1v1h-1zM316 20h1v1h-1zM8 57h1v1H8zM159 60h1v1h-1zM65 57h1v1h-1z"/>
+  <!-- The pasture -->
+  <path fill="#26244d" d="M0 65h12v2h8v2h11v3h18v4h56v-3h14v-2h9v-1h18v2h19v2h34v-4h11v-2h22v-5h53v-2h25v-2h10v29H0z"/>
+  <path fill="#388b80" d="M0 71h16v2h10v1h10v2h14v1h31v-1h19v1h34v-2h12v-1h19v-2h13v-1h27v2h13v3h67v-3h21v-3h14v18H0z"/>
+  <path fill="#193941" d="M0 72h16v2h10v1h10v2h14v1h31v-1h19v1h34v-2h12v-1h19v-2h13v-1h27v2h13v3h67v-3h21v-3h14v17H0z"/>
+  <path fill="#111f33" d="M0 78h14v1h8v2h19v1h31v-1h19v1h33v-2h24v2h26v-2h13v-1h24v2h76v-1h18v-2h15v10H0z"/>
+  <g fill="#57b99a">
+    <use xlink:href="#grass" x="6" y="75"/><use xlink:href="#grass" x="45" y="81"/>
+    <use xlink:href="#grass" x="111" y="81"/><use xlink:href="#grass" x="172" y="76"/>
+    <use xlink:href="#grass" x="199" y="80"/><use xlink:href="#grass" x="311" y="79"/>
+  </g>
+  <g fill="#ffe697">
+    <use xlink:href="#flower" x="21" y="78"/><use xlink:href="#flower" x="139" y="78"/>
+    <use xlink:href="#flower" x="184" y="75"/><use xlink:href="#flower" x="303" y="76"/>
+  </g>
+  <use xlink:href="#type" x="17" y="28" fill="#121229" stroke="#121229" stroke-width="1.5"/>
+  <use xlink:href="#type" x="17" y="26" fill="#da6555"/>
+  <use xlink:href="#type" x="17" y="24" fill="#ffb565"/>
+  <use xlink:href="#type" x="17" y="22" fill="#fff3cc"/>
+  <g stroke="#73e9b2" stroke-width="2" transform="translate(30 64)">
+    <use xlink:href="#pulse" class="beat"/>
+    <use xlink:href="#pulse" class="beat echo" x="56"/>
+    <use xlink:href="#pulse" class="beat" x="112"/>
+  </g>
+  <!-- Headband, horns and ears -->
+  <g stroke="#111125" stroke-width="2" stroke-linejoin="miter">
+    <path fill="#806eb8" d="M244 42V22h4v-6h5v-4h8V9h17v3h7v4h5v6h4v20h-6V24h-8v-6h-21v6h-9v18z"/>
+    <path fill="#ffe297" d="M256 29h-9v-3h-5v-4h-2V12h3v4h4v3h9zM278 29V19h9v-3h4v-4h3v10h-2v4h-5v3z"/>
+    <path fill="#faf1d6" d="M249 32h-6v-3h-11v3h-4v3h2v4h4v3h7v-2h8zM289 31h8v-3h9v2h4v6h-3v3h-6v2h-12z"/>
+    <path fill="#faf1d6" d="M245 61V34h3v-7h5v-4h6v-3h17v3h7v4h5v6h3v28h-3v6h-6v5h-31V62z"/>
+  </g>
+  <path fill="#ed969c" d="M233 34h7v1h4v3h-5v1h-3v-2h-3zM296 34h4v-1h6v3h-4v2h-6z"/>
+  <path fill="#b9b6d7" d="M285 31h2v4h3v24h-4v7h-6v5h-26V57h19v-3h9v-8h3z"/>
+  <path fill="#292743" d="M249 28h4v-4h6v8h-3v4h-4v3h-6v-5h3zM275 24h7v4h5v5h3v19h-9v-2h-8v-3h-5V35h4v-4h3z"/>
+  <path fill="#111125" d="M256 23v-4h4v-3h4v2h4v-4h3v3h4v3h3v4h-4v3h-5v2h-6v-3h-4v-3z"/>
+  <path fill="#fff5d9" d="M258 23v-3h4v-2h1v2h7v-3h1v2h3v2h2v2h-4v2h-4v2h-4v-3h-3v-1z"/>
+  <g transform="translate(0 43)">
+    <g class="eyes">
+      <path fill="#fff5d9" d="M269 -4h8v8h-8z"/>
+      <path fill="#111125" d="M250 -4h5v8h-5zM269 -4h5v8h-5z"/>
+      <path fill="#fff" d="M250 -3h2v2h-2zM269 -3h2v2h-2z"/>
+    </g>
+  </g>
+  <path fill="#ff9a94" d="M247 47h5v2h-5zM275 48h5v2h-5z"/>
+  <!-- The business end -->
+  <path fill="#e27885" stroke="#111125" stroke-width="2" d="M246 49h21v2h5v4h3v9h-3v4h-5v2h-21v-2h-4v-4h-3v-9h3v-4h4z"/>
+  <path fill="#ffada5" d="M246 50h21v2h4v4h2v6h-4v3h-24v-2h-5v-8h3v-3h3z"/>
+  <path fill="#fff2d4" d="M245 52h8v2h-8z"/>
+  <path fill="#4b2646" d="M245 56h4v5h-4zM260 56h4v5h-4zM251 64h6v2h-6z"/>
+  <path fill="#fbefd0" stroke="#111125" stroke-width="2" d="M246 88V78h4v-5h5v-2h22v-5h8v4h5v5h4v7h2v6"/>
+  <path fill="#2a2844" d="M273 78h6v-4h4v-4h3v3h3v3h4v8h2v4h-20v-4h-2zM247 80h6v3h4v5h-10z"/>
+  <path fill="#e77252" stroke="#111125" stroke-width="2" d="M250 70h21v-3h8v-5h5v7h-4v4h-7v3h-23z"/>
+  <path fill="#ffce61" stroke="#111125" stroke-width="2" d="M253 76h8v3h2v5h2v2h-16v-2h2v-5h2z"/>
+  <path fill="#fff0a5" d="M253 79h2v4h-2z"/>
+  <path fill="#514477" stroke="#111125" stroke-width="2" d="M286 32h8v3h4v5h3v13h-3v4h-4v3h-8v-3h-3V35h3z"/>
+  <path fill="#aa8cf5" d="M287 35h6v2h3v5h2v9h-2v4h-3v2h-6z"/>
+  <path fill="#6e57aa" d="M290 39h4v3h2v8h-2v3h-4z"/>
+  <path fill="#eadeff" d="M287 35h5v2h-3v4h-2z"/>
+  <!-- Studio mic -->
+  <path fill="#726795" stroke="#111125" stroke-width="2" d="M216 88V73h-4v-3h-3v-3h-2V55h4v10h3v3h12v-3h3V55h4v12h-2v3h-3v3h-5v15"/>
+  <path fill="#ffc161" stroke="#111125" stroke-width="2" d="M216 40h8v2h3v3h1v18h-3v3h-10v-3h-3V45h1v-3h3z"/>
+  <path fill="#ffe599" d="M215 45h2v-3h6v2h-5v11h-4v-8h1z"/>
+  <path fill="#8e473f" d="M213 48h5v2h-5zM213 52h5v2h-5zM222 48h5v2h-5zM222 52h5v2h-5zM213 57h14v2h-14z"/>
+  <path fill="#12152f" d="M219 61h2v2h-2z"/>
+  <path fill="#73e9b2" d="M232 46h1v3h-1zM234 44h1v7h-1zM236 46h1v3h-1z"/>
+</svg>
